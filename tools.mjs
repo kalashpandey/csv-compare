@@ -11,10 +11,11 @@ const definitions = {
   csvdiff: {
     description: 'Compare two CSVs by one or two shared key columns. Return change counts and up to 50 row references without values.',
     fields: {before:'Original CSV text', after:'New CSV text', key:'Shared key column name'},
-    optional: {secondKey:'Second distinct key column name for matching pairs'},
+    optional: {ignoreColumns:'JSON string containing an array of distinct non-key header names to skip',secondKey:'Second distinct key column name for matching pairs'},
     run(args) {
-      const {counts,events,truncated} = compare(args)
-      return {counts, events:events.slice(0,50).map(({kind,beforeRow,afterRow})=>({kind,beforeRow,afterRow})),
+      const ignoreColumns = args.ignoreColumns === undefined ? [] : JSON.parse(args.ignoreColumns)
+      const {counts,events,truncated,ignoredColumnCount} = compare({...args,ignoreColumns})
+      return {counts, ...(ignoredColumnCount ? {ignoredColumnCount} : {}), events:events.slice(0,50).map(({kind,beforeRow,afterRow})=>({kind,beforeRow,afterRow})),
         truncated:Boolean(truncated || events.length>50)}
     }
   }
@@ -51,7 +52,7 @@ export async function invoke(name,args) {
   try { return await definitions[name].run(args) }
   catch {
     throw new Error({
-      csvdiff:'Check that both files contain the selected distinct key columns. Check headers, row widths and size limits. See API.md.'
+      csvdiff:'Check that both files contain the selected distinct key columns. Check excluded columns, headers, row widths and size limits. See API.md.'
     }[name])
   }
 }
