@@ -52,7 +52,7 @@ export async function invoke(name,args) {
   try { return await definitions[name].run(args) }
   catch {
     throw new Error({
-      csvdiff:'Check that both files contain the selected distinct key columns. Check excluded columns, headers, row widths and size limits. See API.md.'
+      csvdiff:'Check that both files contain the selected distinct key columns. Check excluded columns, headers, row widths and size limits. See API.md.',
     }[name])
   }
 }
